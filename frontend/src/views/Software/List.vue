@@ -79,6 +79,8 @@
             <a-space direction="vertical" style="width: 100%">
               <div>
                 <a-tag color="blue">{{ software.category || '未分类' }}</a-tag>
+              </div>
+              <div class="version-tag-wrap">
                 <a-tag>最新: {{ software.latest_version || '-' }}</a-tag>
               </div>
               <a-statistic
@@ -524,6 +526,17 @@ onMounted(() => {
   border: none;
   font-size: 0.75rem;
   padding: 2px 8px;
+}
+
+.version-tag-wrap {
+  /* 超长版本号tag内部文本截断，防止撑开卡片宽度 */
+  :deep(.ant-tag) {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+  }
 }
 
 /* 按钮样式 */

@@ -418,10 +418,49 @@ const openEditModal = () => {
 }
 
 const computeFileHash = async (file) => {
-  const buffer = await file.arrayBuffer()
-  const hashBuffer = await crypto.subtle.digest('SHA-256', buffer)
-  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('')
+  return new Promise((resolve, reject) => {
+    const chunkSize = 4 * 1024 * 1024
+    let offset = 0
+    const fileReader = new FileReader()
+    let hashParts = []
+
+    fileReader.onload = async (e) => {
+      try {
+        const buf = e.target.result
+        hashParts.push(new Uint8Array(buf))
+        offset += chunkSize
+        if (offset < file.size) {
+          const nextSlice = file.slice(offset, offset + chunkSize)
+          fileReader.readAsArrayBuffer(nextSlice)
+        } else {
+          // 合并全部分片buffer，计算sha256
+          const totalLen = hashParts.reduce((sum, arr) => sum + arr.length, 0)
+          const combined = new Uint8Array(totalLen)
+          let pos = 0
+          for (const part of hashParts) {
+            combined.set(part, pos)
+            pos += part.length
+          }
+          const digestBuf = await crypto.subtle.digest('SHA‑256', combined.buffer)
+          const hexStr = Array.from(new Uint8Array(digestBuf))
+            .map(b => b.toString(16).padStart(2, '0'))
+            .join('')
+          resolve(hexStr)
+        }
+      } catch (err) {
+        reject(err)
+      }
+    }
+
+    fileReader.onerror = (err) => {
+      reject(err)
+    }
+    // 读取第一个分片
+    const firstSlice = file.slice(offset, offset + chunkSize)
+    fileReader.readAsArrayBuffer(firstSlice)
+  })
 }
+
 
 const resetUploadForm = () => {
   versionForm.value = { version: '', release_notes: '' }
@@ -439,7 +478,7 @@ const handleUploadVersion = async () => {
   }
 
   const file = fileList.value[0]
-  const CHUNK_THRESHOLD = 50 * 1024 * 1024
+  const CHUNK_THRESHOLD = 5 * 1024 * 1024 * 1024
 
   if (file.size < CHUNK_THRESHOLD) {
     uploadLoading.value = true

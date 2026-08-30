@@ -422,7 +422,7 @@ async def upload_logo(
 async def get_logo_file(
     software_id: int,
     filename: str,
-    current_user: User = Depends(get_current_active_user),
+    #current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
     """获取logo文件"""
