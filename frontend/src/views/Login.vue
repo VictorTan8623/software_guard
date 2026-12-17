@@ -5,16 +5,6 @@
         <h1>{{ siteStore.name }}</h1>
         <p>{{ siteStore.description }}</p>
       </div>
-      <!-- AD/LDAP登录提示 -->
-      <a-alert
-        type="info"
-        show-icon
-        class="ldap-tip"
-      >
-        <template #message>
-          请使用AD域（btyy.com）的账号密码登录。
-        </template>
-      </a-alert>
       <a-form
         :model="loginForm"
         @finish="handleLogin"
